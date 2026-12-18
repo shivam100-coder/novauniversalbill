@@ -1,7 +1,7 @@
 Unicode True
 !include "MUI2.nsh"
 Name "NovaBill Universal"
-OutFile "NovaBill-Universal-Setup.exe"
+OutFile "NovaBill-Universal-Setup-1.0.1.exe"
 InstallDir "$LOCALAPPDATA\Programs\Novacraft\NovaBill"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
@@ -24,7 +24,7 @@ Section "NovaBill"
  CreateShortcut "$SMPROGRAMS\NovaBill Universal.lnk" "$INSTDIR\NovaBill.exe"
  WriteRegStr HKCU "${KEY}" "DisplayName" "NovaBill Universal"
  WriteRegStr HKCU "${KEY}" "Publisher" "Novacraft Technology"
- WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.0.0"
+ WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.0.1"
  WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\NovaBill.exe"
  WriteRegStr HKCU "${KEY}" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
 SectionEnd
