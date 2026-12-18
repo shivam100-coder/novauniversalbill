@@ -1,7 +1,7 @@
 Unicode True
 !include "MUI2.nsh"
 Name "NovaBill Universal"
-OutFile "NovaBill-Universal-Setup-1.0.1.exe"
+OutFile "NovaBill-Universal-Setup-2.0.0.exe"
 InstallDir "$LOCALAPPDATA\Programs\Novacraft\NovaBill"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
@@ -18,13 +18,14 @@ Section "NovaBill"
  SetOutPath "$INSTDIR"
  File "NovaBill.exe"
  File "PdfSharp.dll"
+ File "QRCoder.dll"
  File "NOTICE.txt"
  WriteUninstaller "$INSTDIR\Uninstall.exe"
  CreateShortcut "$DESKTOP\NovaBill Universal.lnk" "$INSTDIR\NovaBill.exe"
  CreateShortcut "$SMPROGRAMS\NovaBill Universal.lnk" "$INSTDIR\NovaBill.exe"
  WriteRegStr HKCU "${KEY}" "DisplayName" "NovaBill Universal"
  WriteRegStr HKCU "${KEY}" "Publisher" "Novacraft Technology"
- WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.0.1"
+ WriteRegStr HKCU "${KEY}" "DisplayVersion" "2.0.0"
  WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\NovaBill.exe"
  WriteRegStr HKCU "${KEY}" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
 SectionEnd
@@ -33,6 +34,7 @@ Section "Uninstall"
  Delete "$SMPROGRAMS\NovaBill Universal.lnk"
  Delete "$INSTDIR\NovaBill.exe"
  Delete "$INSTDIR\PdfSharp.dll"
+ Delete "$INSTDIR\QRCoder.dll"
  Delete "$INSTDIR\NOTICE.txt"
  Delete "$INSTDIR\Uninstall.exe"
  RMDir "$INSTDIR"
