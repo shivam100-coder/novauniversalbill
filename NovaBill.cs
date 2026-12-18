@@ -14,6 +14,7 @@ using PdfSharp.Pdf;
 using PdfSharp.Drawing;
 using System.Text.RegularExpressions;
 
+[assembly: System.Reflection.AssemblyFileVersion("1.0.1.0")]
 public class Shop {
  public string Id=Guid.NewGuid().ToString("N"), Name="", Address="", Gstin="", Prefix="INV", Terms="Thank you for your business", Type="General", Fields="Unit", Formula="Qty * Rate", Logo="";
 }
@@ -202,6 +203,13 @@ class Program {
      b.Lines.Add(jewel);try{using(var bmp=new Paper().Render(b)){}throw new Exception("Overflow not caught");}catch(Exception e){if(!e.Message.Contains("33 lines"))throw;}
     }
     Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
+    if(test){
+     string seeded=Store.FileName;
+     Store.FileName=Path.Combine(dir,"first-start.sqlite");
+     Store.Init();
+     using(var empty=new MainWindow()){empty.Show();Application.DoEvents();empty.CheckFirstStart();}
+     Store.FileName=seeded;
+    }
     var f=new MainWindow();
     if(test){f.Show();Application.DoEvents();f.Check();Console.WriteLine("UI OK");f.Dispose();return;}
     Application.Run(f);
@@ -253,7 +261,7 @@ class MainWindow:Form {
  }
  TabPage Page(string t){var p=new TabPage(t){BackColor=Color.White,Padding=new Padding(10),AutoScroll=true};tabs.TabPages.Add(p);return p;}
  public MainWindow(){
-  Text="NovaBill Universal   |   Novacraft Technology";Font=new Font("Segoe UI",10);ForeColor=navy;BackColor=Color.White;
+  Text="NovaBill Universal 1.0.1   |   Novacraft Technology";Font=new Font("Segoe UI",10);ForeColor=navy;BackColor=Color.White;
   MinimumSize=new Size(1000,660);Size=new Size(1280,800);WindowState=FormWindowState.Maximized;
   Controls.Add(tabs);
   var top=Bar(this,77);top.BackColor=navy;
@@ -282,7 +290,7 @@ class MainWindow:Form {
   grid.CellEndEdit+=(s,e)=>Recalc();grid.RowsRemoved+=(s,e)=>Recalc();
   gst.CheckedChanged+=(s,e)=>Toggle();inc.CheckedChanged+=(s,e)=>Recalc();paid.TextChanged+=(s,e)=>Recalc();pay.SelectedIndexChanged+=(s,e)=>Recalc();
   history=Table(records,true);
-  foreach(string k in "Number|Date|Type|Party|Mobile|Total|Paid|Balance|Status".Split('|'))history.Columns.Add(k,k);
+  foreach(string k in "Number|Date|Type|Party|Mobile|Total|Paid|Balance|Status".Split(new char[] { '|' }, StringSplitOptions.None))history.Columns.Add(k,k);
   history.CellDoubleClick+=(s,e)=>{if(e.RowIndex>=0)Guard(()=>Preview(Selected()));};
   kind.SelectedIndexChanged+=(s,e)=>Recalc();var period=Bar(records,53);
   LabelAt(period,"From",58);from=new DateTimePicker{Width=170,ShowCheckBox=true,Format=DateTimePickerFormat.Short,Checked=false};period.Controls.Add(from);
@@ -297,7 +305,7 @@ class MainWindow:Form {
   Btn(tools,"Cancel entry",()=>{var b=Selected();if(!b.Cancelled&&Yes("Cancel "+b.No+" and reverse stock?")){b.Cancelled=true;UpdateBill(b);}},132);
   Btn(tools,"Export CSV",()=>Csv(history));
   stats=LabelAt(Bar(records,57,DockStyle.Bottom),"",1150);
-  stock=Table(inventory,true);foreach(string k in "Item|Batch / IMEI / Serial|In|Out|Balance|Last rate|Expiry".Split('|'))stock.Columns.Add(k,k);
+  stock=Table(inventory,true);foreach(string k in "Item|Batch / IMEI / Serial|In|Out|Balance|Last rate|Expiry".Split(new char[] { '|' }, StringSplitOptions.None))stock.Columns.Add(k,k);
   var st=Bar(inventory,59);Btn(st,"Add purchase",()=>{if(Discard()){Clear();kind.SelectedIndex=2;tabs.SelectedIndex=0;}},150,true);
   Btn(st,"Add to bill",AddStock);Btn(st,"Export CSV",()=>Csv(stock));LabelAt(st,"Purchase adds stock. Sales deduct it. Red indicates zero or negative stock.",650);
   var form=new FlowLayoutPanel{Dock=DockStyle.Fill,FlowDirection=FlowDirection.TopDown,WrapContents=false,AutoScroll=true,Padding=new Padding(12)};
@@ -332,7 +340,7 @@ class MainWindow:Form {
   bills=Store.Read<Bill>("B"+s.Id);busy=false;Clear();RefreshBooks();tabs.SelectedIndex=s.Name==""?3:0;
  }
  string[] KeysFor(string spec){
-  var a=spec.Split(',').Select(k=>k.Trim()).Where(k=>k!="").ToArray();
+  var a=spec.Split(new char[] { ',' }, StringSplitOptions.None).Select(k=>k.Trim()).Where(k=>k!="").ToArray();
   if(a.Any(k=>!Regex.IsMatch(k,"^[A-Za-z_][A-Za-z_0-9]{0,23}$"))||a.Concat(new[]{"Item","Qty","Rate","GST","Discount","Amount"}).Distinct(StringComparer.OrdinalIgnoreCase).Count()!=a.Length+6||a.Length>24)throw new Exception("Use unique field names (up to 24). Avoid reserved columns.");
   return a;
  }
@@ -455,7 +463,7 @@ class MainWindow:Form {
  void TaxReport(){
   using(var f=new Form{Size=new Size(970,530),StartPosition=FormStartPosition.CenterParent,Font=Font,Text="GST summary / filtered history / returns shown separately"}){
    var t=Table(f,true);
-   foreach(string k in "Document|Tax mode|GST %|Taxable|GST|Total".Split('|'))t.Columns.Add(k,k);
+   foreach(string k in "Document|Tax mode|GST %|Taxable|GST|Total".Split(new char[] { '|' }, StringSplitOptions.None))t.Columns.Add(k,k);
    var rows=from b in shown where !b.Cancelled&&b.Gst&&b.Kind!="Quotation" from l in b.Lines group l by new{b.Kind,b.Mode,l.Tax} into a select a;
    foreach(var a in rows)t.Rows.Add(a.Key.Kind,a.Key.Mode,a.Key.Tax,a.Sum(l=>l.Base),a.Sum(l=>l.Due-l.Base),a.Sum(l=>l.Due));
    Btn(Bar(f,60,DockStyle.Bottom),"Export CSV",()=>Csv(t));f.ShowDialog(this);
@@ -502,6 +510,12 @@ class MainWindow:Form {
    }catch{File.Copy(backup,file,true);Reload(null);throw;}
    Tell("Restored. Prior data saved in "+backup);
   }
+ }
+ public void CheckFirstStart(){
+  if(tabs.SelectedIndex!=3||shops.Count!=0||!grid.Columns.Contains("Unit"))throw new Exception("Clean start failed");
+  name.Text="First Pharmacy";type.SelectedItem="Medical";Apply();
+  if(!grid.Columns.Contains("Expiry")||!grid.Columns.Contains("Batch")||tabs.SelectedIndex!=0)throw new Exception("New pharmacy failed");
+  Console.WriteLine("First launch and medical setup OK");
  }
  public void Check(){
   gst.Checked=true;Fill(bills[0].Lines[0]);Recalc();
