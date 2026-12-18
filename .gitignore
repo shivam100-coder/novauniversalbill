@@ -1,0 +1,8 @@
+*.exe
+*.dll
+*.sqlite*
+*.pdf
+*.csv
+packages/
+bin/
+obj/
